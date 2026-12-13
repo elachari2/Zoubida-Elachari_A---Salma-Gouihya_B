@@ -1,4 +1,7 @@
+"""Interface en ligne de commande : sentiment --version | predict | serve | ui."""
+
 import argparse
+import json
 import sys
 
 from sentiment_app import __version__
@@ -6,20 +9,27 @@ from sentiment_app import __version__
 
 def predire(args: argparse.Namespace) -> int:
     from api.model import predict  # import tardif : évite de charger le modèle pour --version
+
     texte = " ".join(args.texte)
-    resultat = predict(texte)
-    print(resultat)  # {"label": "POSITIVE", "score": 0.777, ...}
+    try:
+        resultat = predict(texte)
+    except (FileNotFoundError, ValueError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    print(json.dumps(resultat, ensure_ascii=False))
     return 0
 
 
-def servir(_args: argparse.Namespace) -> int:
+def servir(_args: argparse.Namespace) -> int:  # pragma: no cover
     import uvicorn
+
     uvicorn.run("api.main:app", host="127.0.0.1", port=8000)
     return 0
 
 
-def interface(_args: argparse.Namespace) -> int:
+def interface(_args: argparse.Namespace) -> int:  # pragma: no cover
     import subprocess
+
     return subprocess.call(["streamlit", "run", "ui/app.py"])
 
 
@@ -43,5 +53,5 @@ def main(argv: list[str] | None = None) -> int:
     return int(args.fonction(args))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     sys.exit(main())

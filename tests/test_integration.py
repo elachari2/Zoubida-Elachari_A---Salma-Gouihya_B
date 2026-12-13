@@ -1,4 +1,5 @@
 """Tests d'intégration : l'API telle qu'elle tourne vraiment (TP4, étape D)."""
+
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -6,13 +7,16 @@ from unittest.mock import patch
 import pytest
 
 MODELE_PATH = Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"
-pytestmark = pytest.mark.skipif(not MODELE_PATH.exists(), reason="modèle non produit : python src/train.py")
+pytestmark = pytest.mark.skipif(
+    not MODELE_PATH.exists(), reason="modèle non produit : python src/train.py"
+)
 
 
 def test_demarrage_reel_charge_le_modele():
     from fastapi.testclient import TestClient
 
     from api.main import app
+
     with TestClient(app) as client:
         reponse = client.get("/health")
     assert reponse.status_code == 200
@@ -22,21 +26,24 @@ def test_demarrage_reel_charge_le_modele():
 def test_modele_absent_refuse_demarrage(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
 
-    import api.model
+    import sentiment_app.predict as predict_module
     from api.main import app
 
-    monkeypatch.setattr(api.model, "MODELE", tmp_path / "absent.joblib")
-    api.model.charger_modele.cache_clear()
+    monkeypatch.delenv("SENTIMENT_MODELE", raising=False)
+    monkeypatch.setattr(predict_module, "MODELE", tmp_path / "absent.joblib")
+    predict_module.charger_modele.cache_clear()
 
     with pytest.raises(FileNotFoundError):
         with TestClient(app):
             pass
+    predict_module.charger_modele.cache_clear()
 
 
 def test_panne_runtime_renvoie_500():
     from fastapi.testclient import TestClient
 
     from api.main import app
+
     with TestClient(app) as client:
         with patch("api.model.predict", side_effect=RuntimeError("panne critique")):
             reponse = client.post("/predict", json={"text": "Un avis"})
@@ -48,6 +55,7 @@ def test_panne_valueerror_renvoie_500():
     from fastapi.testclient import TestClient
 
     from api.main import app
+
     with TestClient(app) as client:
         with patch("api.model.predict", side_effect=ValueError("bug interne")):
             reponse = client.post("/predict", json={"text": "Un avis"})
@@ -69,17 +77,17 @@ def test_modele_retire_renvoie_503(monkeypatch):
 def test_etiquettes_inconnues_refusees_au_demarrage(monkeypatch):
     from fastapi.testclient import TestClient
 
-    import api.model
+    import sentiment_app.predict as predict_module
     from api.main import app
 
     monkeypatch.setattr(
-        api.model.joblib,
+        predict_module.joblib,
         "load",
         lambda _: SimpleNamespace(classes_=["positive", "inconnue"]),
     )
-    api.model.charger_modele.cache_clear()
+    predict_module.charger_modele.cache_clear()
 
     with pytest.raises(ValueError, match="Classes du modèle"):
         with TestClient(app):
             pass
-    api.model.charger_modele.cache_clear()
+    predict_module.charger_modele.cache_clear()

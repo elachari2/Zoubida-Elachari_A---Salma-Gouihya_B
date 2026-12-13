@@ -6,18 +6,25 @@ from unittest.mock import Mock
 import pytest
 from fastapi import HTTPException
 
+import sentiment_app.predict as predict_module
 from api import main, model
 
 
 def test_charger_modele_refuse_classes_inattendues(monkeypatch, tmp_path):
     modele_path = tmp_path / "modele.joblib"
     modele_path.touch()
-    monkeypatch.setattr(model, "MODELE", modele_path)
-    monkeypatch.setattr(model.joblib, "load", lambda _: SimpleNamespace(classes_=["positive", "neutral"]))
-    model.charger_modele.cache_clear()
+    monkeypatch.delenv("SENTIMENT_MODELE", raising=False)
+    monkeypatch.setattr(predict_module, "MODELE", modele_path)
+    monkeypatch.setattr(
+        predict_module.joblib,
+        "load",
+        lambda _: SimpleNamespace(classes_=["positive", "neutral"]),
+    )
+    predict_module.charger_modele.cache_clear()
 
     with pytest.raises(ValueError, match="Classes du modèle non prises en charge"):
         model.charger_modele()
+    predict_module.charger_modele.cache_clear()
 
 
 def test_predict_refuse_texte_vide():
@@ -26,11 +33,11 @@ def test_predict_refuse_texte_vide():
 
 
 def test_predict_refuse_une_etiquette_inconnue(monkeypatch):
-    pipeline = SimpleNamespace(
-        predict=Mock(return_value=["neutral"]),
-        predict_proba=Mock(return_value=SimpleNamespace(max=lambda: 1.0)),
+    monkeypatch.setattr(
+        model,
+        "_predict",
+        lambda _: {"label": "neutral", "score": 1.0},
     )
-    monkeypatch.setattr(model, "charger_modele", lambda: pipeline)
 
     with pytest.raises(ValueError, match="Étiquette prédite non prise en charge"):
         model.predict("Un avis")

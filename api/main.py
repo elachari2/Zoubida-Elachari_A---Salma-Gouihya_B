@@ -46,7 +46,7 @@ def predict_route(req: PredictRequest, request: Request):
         classifier = getattr(request.app.state, "classifier", None)
         if classifier is None:
             raise HTTPException(status_code=503, detail="Modèle non chargé")
-        return model.predict(req.text, classifier)
+        return model.predict(req.text)
     except HTTPException:
         raise
     except Exception:
