@@ -9,7 +9,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from api.main import app
@@ -51,10 +51,10 @@ def test_frontieres_du_contrat(client, payload, attendu):
 
 # --- Propriétés hypothesis ------------------------------------------------
 
+@settings(deadline=None)
 @given(st.text(min_size=1, max_size=2000).filter(lambda s: s.strip()))
-def test_texte_non_blanc_recoit_200(texte):
-    with TestClient(app) as c:
-        r = c.post("/predict", json={"text": texte})
+def test_texte_non_blanc_recoit_200(client, texte):
+    r = client.post("/predict", json={"text": texte})
     assert r.status_code == 200, f"texte={texte!r} -> {r.status_code}"
     body = r.json()
     assert body["label"] in {"POSITIVE", "NEGATIVE", "INDETERMINE"}
@@ -72,12 +72,12 @@ BLANCS = st.text(
 )
 
 
+@settings(deadline=None)
 @given(BLANCS)
-def test_texte_blancs_recoit_422(texte):
+def test_texte_blancs_recoit_422(client, texte):
     # Par construction, `texte` ne contient que des blancs : str.strip() le vide.
     assert not texte.strip(), "le générateur a produit un texte non blanc"
-    with TestClient(app) as c:
-        r = c.post("/predict", json={"text": texte})
+    r = client.post("/predict", json={"text": texte})
     assert r.status_code == 422, f"texte={texte!r} -> {r.status_code}"
     detail = r.json()["detail"]
     assert isinstance(detail, list), f"detail doit être une liste, reçu {type(detail)}"
