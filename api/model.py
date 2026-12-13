@@ -1,11 +1,16 @@
 """Raccord entre le paquet sentiment_app et le contrat de l'API."""
 
+import json
+from pathlib import Path
 from typing import Any, TypedDict
 
 from api.schemas import Label
 from sentiment_app.predict import charger_modele as _charger_modele
 from sentiment_app.predict import predict as _predict
 
+RACINE = Path(__file__).resolve().parents[1]
+METRIQUES = RACINE / "models" / "metrics.json"
+MODEL_NAME = "tfidf-logreg (TP2, models/sentiment.joblib)"
 SEUIL_ABSTENTION = 0.60
 ETIQUETTES_API: dict[str, Label] = {
     "positive": "POSITIVE",
@@ -26,6 +31,14 @@ def charger_modele() -> Any:
     if classes != set(ETIQUETTES_API):
         raise ValueError(f"Classes du modèle non prises en charge : {sorted(classes)}")
     return pipeline
+
+
+def lire_metriques() -> dict[str, object]:
+    """Lit models/metrics.json s'il existe, sinon renvoie un dictionnaire vide."""
+    if not METRIQUES.exists():
+        return {}
+    data: dict[str, object] = json.loads(METRIQUES.read_text(encoding="utf-8"))
+    return data
 
 
 def predict(texte: str) -> Prediction:
