@@ -13,9 +13,9 @@ def client():
 
 
 def test_root(client):
-    r = client.get("/", follow_redirects=False)
-    assert r.status_code in (302, 307)
-    assert "/docs" in r.headers["location"]
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.json()["docs"] == "/docs"
 
 
 def test_health(client):

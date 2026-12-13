@@ -10,7 +10,13 @@ MAX_LEN = 2000
 
 
 class PredictRequest(BaseModel):
-    text: str = Field(..., max_length=MAX_LEN, description="Avis client à analyser")
+    text: str = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_LEN,
+        description="Avis client à analyser",
+        examples=["Livraison rapide, produit conforme, très satisfait"],
+    )
 
     @field_validator("text")
     @classmethod
