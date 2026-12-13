@@ -5,6 +5,7 @@ L'interface n'importe jamais predict() ni le fichier .joblib : elle appelle
 en message lisible à partir des codes d'erreur stables.
 """
 
+import importlib
 import os
 from collections import Counter
 from dataclasses import dataclass
@@ -12,12 +13,9 @@ from dataclasses import dataclass
 import httpx
 
 try:
-    from dotenv import load_dotenv as _load_dotenv
+    importlib.import_module("dotenv").load_dotenv()
 except ImportError:  # pragma: no cover
-    _load_dotenv = None  # type: ignore[assignment]
-
-if _load_dotenv is not None:
-    _load_dotenv()
+    pass
 
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 API_KEY = os.environ.get("API_KEY", "")

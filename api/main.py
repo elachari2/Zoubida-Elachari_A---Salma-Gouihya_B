@@ -1,5 +1,6 @@
 """API FastAPI : routes /v1 protégées, routes historiques /health et /predict, CORS."""
 
+import importlib
 import logging
 import os
 from collections.abc import AsyncIterator
@@ -21,12 +22,9 @@ from api.securite import charger_cles
 from api.v1 import router as v1_router
 
 try:
-    from dotenv import load_dotenv as _load_dotenv
+    importlib.import_module("dotenv").load_dotenv()
 except ImportError:  # pragma: no cover
-    _load_dotenv = None  # type: ignore[assignment]
-
-if _load_dotenv is not None:
-    _load_dotenv()
+    pass
 
 logger = logging.getLogger("uvicorn.error")
 
