@@ -13,7 +13,7 @@ build/
 models/*
 !models/.gitkeep
 !models/metrics.json
-data/*
+data/prepared/
 !data/.gitkeep
 !data/sample_reviews.csv
 mlruns/
