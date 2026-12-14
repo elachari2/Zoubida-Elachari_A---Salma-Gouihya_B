@@ -1,0 +1,28 @@
+name: sentiment-app
+
+python_env: python_env.yaml
+
+entry_points:
+  prepare:
+    parameters:
+      input_csv: {type: path, default: "data/demo_reviews.csv"}
+      out_dir: {type: string, default: "data/prepared"}
+      test_size: {type: float, default: 0.2}
+      seed: {type: int, default: 42}
+    command: "python src/prepare.py {input_csv} --out-dir {out_dir} --test-size {test_size} --seed {seed}"
+
+  train:
+    parameters:
+      ngram_max: {type: int, default: 2}
+      min_df: {type: int, default: 2}
+      max_iter: {type: int, default: 1000}
+      C: {type: float, default: 1.0}
+      seed: {type: int, default: 42}
+    command: "python src/train.py --ngram-max {ngram_max} --min-df {min_df} --max-iter {max_iter} --C {C} --seed {seed}"
+
+  promote:
+    parameters:
+      min_f1: {type: float, default: 0.85}
+      model_name: {type: string, default: "sentiment"}
+      alias: {type: string, default: "champion"}
+    command: "python src/promote.py --min-f1 {min_f1} --model-name {model_name} --alias {alias}"
