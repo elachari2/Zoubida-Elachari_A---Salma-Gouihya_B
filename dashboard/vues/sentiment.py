@@ -4,8 +4,14 @@ import io
 
 import pandas as pd
 import streamlit as st
-
-from commun import SEUIL_ABSTENTION, ErreurService, bandeau_etat, etat_sentiment, predire, url_sentiment
+from commun import (
+    SEUIL_ABSTENTION,
+    ErreurService,
+    bandeau_etat,
+    etat_sentiment,
+    predire,
+    url_sentiment,
+)
 
 LIBELLES = {"positif": "Positif", "negatif": "Négatif", "indetermine": "Indéterminé"}
 ORDRE = ["Positif", "Négatif", "Indéterminé"]

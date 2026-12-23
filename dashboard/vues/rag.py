@@ -1,7 +1,6 @@
 """Interface RAG : une question sur le cours, réponse citée ou abstention."""
 
 import streamlit as st
-
 from commun import (
     DELAI_RAG_S,
     ErreurService,

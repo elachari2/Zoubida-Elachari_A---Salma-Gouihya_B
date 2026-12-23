@@ -1,7 +1,6 @@
 """Accueil : état des services, accès aux deux interfaces, commandes de relance."""
 
 import streamlit as st
-
 from commun import (
     etat_mlflow,
     etat_ollama,
@@ -38,7 +37,7 @@ services = [
     ("Ollama", url_ollama(), e_ollama, "GET /api/tags"),
     ("MLflow", url_mlflow(), e_mlflow, "GET /health"),
 ]
-for colonne, (nom, url, etat, route) in zip(st.columns(4), services):
+for colonne, (nom, url, etat, route) in zip(st.columns(4), services, strict=True):
     with colonne.container(border=True):
         st.markdown(f"**{nom}**")
         st.caption(f"{url} · {route}")
