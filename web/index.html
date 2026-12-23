@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyse d'avis clients</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      background: #f5f7fa;
+      color: #1f2937;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.5rem;
+      color: #111827;
+    }
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: #0f4c5c;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem 1.25rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0b3945;
+    }
+    #resultat {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      border-radius: 6px;
+      display: none;
+    }
+    #resultat.visible {
+      display: block;
+    }
+    #resultat.positif {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    #resultat.negatif {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    #resultat.indetermine {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    #resultat.erreur {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .verdict {
+      font-weight: 700;
+      margin: 0 0 0.2rem;
+    }
+    .confiance {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .note {
+      margin-top: 1.25rem;
+      color: #6b7280;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Analyse d'avis clients</h1>
+    <p class="subtitle">Client web de l'API /v1 du cours : la page n'a pas de modèle, elle appelle l'API.</p>
+
+    <form id="formulaire">
+      <div class="row">
+        <div>
+          <label for="api-url">Adresse de l'API</label>
+          <input id="api-url" type="url" value="http://127.0.0.1:8000" required />
+        </div>
+        <div>
+          <label for="api-key">Clé d'API</label>
+          <input id="api-key" type="password" placeholder="Votre clé client" autocomplete="off" />
+        </div>
+      </div>
+
+      <label for="avis">Avis à analyser</label>
+      <textarea id="avis" placeholder="Saisissez un avis client en français..."></textarea>
+
+      <button type="submit">Analyser</button>
+    </form>
+
+    <section id="resultat" aria-live="polite"></section>
+
+    <p class="note">La clé reste dans cette page : elle n'est ni enregistrée ni envoyée ailleurs qu'à l'API.</p>
+  </main>
+
+  <script type="module" src="./client.js"></script>
+</body>
+</html>

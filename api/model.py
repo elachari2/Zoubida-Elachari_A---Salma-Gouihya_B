@@ -7,7 +7,9 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 from api.schemas import Label
-from sentiment_app import predict as _predict_mod
+from sentiment_app.predict import Resultat
+from sentiment_app.predict import charger_modele as _charger_modele
+from sentiment_app.predict import predict as _predict_fn
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -44,9 +46,9 @@ def charger_modele(path: Path | None = None) -> Any:
     if cible is not None:
         ancien = os.environ.get("SENTIMENT_MODELE")
         os.environ["SENTIMENT_MODELE"] = str(cible)
-        _predict_mod.charger_modele.cache_clear()
+        _charger_modele.cache_clear()
         try:
-            pipeline = _predict_mod.charger_modele()
+            pipeline = _charger_modele()
         finally:
             if ancien is None:
                 os.environ.pop("SENTIMENT_MODELE", None)
@@ -54,8 +56,8 @@ def charger_modele(path: Path | None = None) -> Any:
                 os.environ["SENTIMENT_MODELE"] = ancien
         chemin_log = cible
     else:
-        pipeline = _predict_mod.charger_modele()
-        chemin_log = _predict_mod.chemin_modele()
+        pipeline = _charger_modele()
+        chemin_log = Path(os.getenv("SENTIMENT_MODELE") or MODEL_PATH)
 
     classes = {str(etiquette) for etiquette in pipeline.classes_}
     if classes != set(ETIQUETTES_API):
@@ -77,8 +79,8 @@ def lire_metriques() -> dict[str, object]:
     return data
 
 
-def _predict(texte: str) -> _predict_mod.Resultat:
-    return _predict_mod.predict(texte)
+def _predict(texte: str) -> Resultat:
+    return _predict_fn(texte)
 
 
 def predict(texte: str) -> Prediction:
