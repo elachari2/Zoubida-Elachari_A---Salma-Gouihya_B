@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0] - TP7 : RAG local et tableau de bord
+- **Pipeline RAG local (`llm/`, `rag/`)** : client Ollama compatible OpenAI (`llm/client.py`), découpage Markdown par titres/fenêtres (`rag/chunking.py`), embeddings hors ligne `granite-embedding-107m-multilingual` et index ChromaDB (`rag/index.py`, `rag/ingest.py`, `rag/retrieve.py`), sortie JSON validée Pydantic (`rag/schemas.py`, `rag/structured.py`), vérification des citations et trois barrières d'abstention (`rag/generate.py`).
+- **API & tests** : branchement du routeur `/v1/rag/*` (`/stats`, `/ask`, `/ingest`) dans `api/main.py`, application autonome `api/rag_main.py`, `tests/test_rag.py` (15 tests), `tests/test_api_rag.py` (2 tests), CI GitHub Actions mise à jour avec cache Hugging Face.
+- **Évaluation, sécurité et outils** : 17 questions d'évaluation (`data/eval/questions.jsonl`), scripts T0–T5 (`verif_tp7.py`, `scripts/t1..t5`), expérience d'injections (`pieges/TP0_notes_piegees.md`), rapport `docs/RAPPORT_TP7.md` et réponses théoriques `docs/tp7-reponses-q1-q5.md`.
+- **Tableau de bord Streamlit** : interface unifiée `dashboard/` (`accueil`, `sentiment`, `rag`) et script de lancement `lancer_tableau.ps1`.
+
 ## [Unreleased] - Fusion TP 2 à TP 6 (API v1, Web, Paquet autonome, MLflow/DVC, Docker)
 - **TP 2 (API `/v1` et client web)** : authentification par clé `X-API-Key` avec rôles (`utilisateur` / `admin`), format d'erreur homogène `ErreurV1`, configuration CORS, et client web HTML/JS (`web/`) validé par 12 tests Node.js (`web/client.test.mjs`).
 - **TP 3 (Streamlit sur `/v1`)** : interface `ui/app.py` et client `ui/client.py` branchés sur `/v1/predict` avec deux graphiques de répartition et distribution des scores.
