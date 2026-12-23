@@ -22,6 +22,13 @@ from api.securite import charger_cles
 from api.v1 import router as v1_router
 
 try:
+    from api.rag_router import router as rag_router
+    from rag.generate import RagPipeline
+except ImportError:  # pragma: no cover
+    rag_router = None  # type: ignore[assignment]
+    RagPipeline = None
+
+try:
     importlib.import_module("dotenv").load_dotenv()
 except ImportError:  # pragma: no cover
     pass
@@ -67,6 +74,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         )
     app.state.classifier = model.charger_modele()
     logger.info("Modèle chargé : %s ; %d clé(s) d'API", model.MODEL_NAME, nb_cles)
+    if RagPipeline is not None:
+        app.state.rag = RagPipeline()
+        logger.info("Pipeline RAG initialisé")
     yield
     logger.info("Arrêt de l'API")
 
@@ -112,6 +122,8 @@ async def erreur_validation(request: Request, exc: RequestValidationError) -> Re
 
 
 app.include_router(v1_router)
+if rag_router is not None:
+    app.include_router(rag_router)
 
 
 @app.get("/", summary="Accueil")
