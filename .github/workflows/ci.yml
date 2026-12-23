@@ -22,6 +22,8 @@ jobs:
         run: . .venv/bin/activate && python src/make_demo.py && python src/train.py
       - name: Tests et couverture
         run: . .venv/bin/activate && pytest -q --cov=api --cov-report=term-missing --cov-fail-under=95
+      - name: Tests client web (Node.js)
+        run: node --test web/client.test.mjs
       - name: Construire la roue (TP6)
         run: . .venv/bin/activate && rm -rf dist && python -m build --wheel
 
