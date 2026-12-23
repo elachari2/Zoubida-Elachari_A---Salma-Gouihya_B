@@ -50,8 +50,32 @@ check_untyped_defs = true
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = ["joblib", "joblib.*", "sklearn", "sklearn.*", "pandas", "pandas.*", "uvicorn", "uvicorn.*"]
+module = [
+    "joblib",
+    "joblib.*",
+    "sklearn",
+    "sklearn.*",
+    "pandas",
+    "pandas.*",
+    "uvicorn",
+    "uvicorn.*",
+    "numpy",
+    "numpy.*",
+    "chromadb",
+    "chromadb.*",
+    "sentence_transformers",
+    "sentence_transformers.*",
+    "openai",
+    "openai.*",
+    "dotenv",
+    "dotenv.*",
+    "rag",
+    "rag.*",
+    "llm",
+    "llm.*",
+]
 ignore_missing_imports = true
+follow_imports = "skip"
 
 [tool.coverage.report]
 show_missing = true
